@@ -22,11 +22,13 @@ Every Iteration 1 task except the Shortcut spike (#25) now has a PR. They are **
 | 9 | #40 | #18 RSS Edge Function | AP and Reuters via Google News (see Risks) |
 | 10 | #41 | #20 What's New feed | |
 
+**Backend moved to a new project.** Anna's August project had been paused for inactivity and was no longer reachable, so Lucy created a fresh Supabase project on her account (same migrations; there was no real data to lose). Bringing it up surfaced two fixes, now migrations in the repo: explicit table grants (newer projects don't grant the API roles access automatically) and a schema-cache reload after the `citext` move. The feed function is deployed, and an end-to-end check against the live project passed: login, save/re-save, list, read, delete, and a feed refresh from all four sources. Anna needs the new URL and anon key for her `.env`.
+
 **Still to do before the Definition of Done is met:**
 
 - [ ] Review and merge the stack above
 - [ ] Set repository variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` so the GitHub Pages build can reach Supabase
-- [ ] `supabase functions deploy refresh-feed`
+- [x] `supabase functions deploy refresh-feed --no-verify-jwt`
 - [ ] Hand-copy the six seed articles into `seed/articles/` and run `npm run seed` (see `seed/README.md`)
 - [ ] Check everything on a real iPhone: install the PWA, portrait and landscape, pull-to-refresh
 - [ ] #25: Shortcut extraction spike (needs an iPhone, can't be done from a laptop)
