@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "typecheck": "tsc -b",
     "validate": "npm run typecheck && npm run lint && npm run test",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed": "node scripts/seed.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
