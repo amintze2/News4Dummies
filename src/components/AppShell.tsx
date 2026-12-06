@@ -1,3 +1,4 @@
+import { AddArticlePage } from "@/features/dev/AddArticlePage";
 import { ReadingPage } from "@/features/reading/ReadingPage";
 import { LearnPage } from "@/routes/LearnPage";
 import { MyArticlesPage } from "@/routes/MyArticlesPage";
@@ -43,6 +44,8 @@ export function AppShell() {
       {!onTab && (
         <Routes>
           <Route path="/article/:id" element={<ReadingPage />} />
+          {/* TEMPORARY (#23): remove with the paste form in Iteration 2 */}
+          <Route path="/dev/add-article" element={<AddArticlePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       )}

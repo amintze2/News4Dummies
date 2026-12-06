@@ -212,7 +212,7 @@ Two users won't generate meaningful cost, but the AI endpoint is public and toke
 | 15 | Schema migration: `users.ingest_token`, tags, highlights, word_bank, study_sets, cards, reviews | task | @annamintzer | R7, R11–R14 |
 | 16 | Edge Function: ingest endpoint wrapping `createArticle`, with token auth | feature | @annamintzer | R7 |
 | 17 | iOS Shortcut build, test against all four sources, commit to `docs/shortcut/` | task | @annamintzer | R7 |
-| 18 | Remove the Iteration 1 dev paste form | task | @annamintzer | R7 |
+| 18 | Remove the Iteration 1 dev paste form (`src/features/dev/`, its `AppShell` route, everything marked `TEMPORARY (#23)`) | task | @annamintzer | R7 |
 | 19 | Spike: touch text selection on iOS Safari, pick the approach | task | @lucy | R8 |
 | 20 | Interactive Mode: enter/exit, scroll freeze, drag selection, action bar | feature | @lucy | R8 |
 | 21 | Highlight offset anchoring and persistence | feature | @lucy | R8 |
