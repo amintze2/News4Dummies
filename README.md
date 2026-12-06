@@ -19,7 +19,7 @@ One-time, whoever provisions the project:
 
 1. Create a project at [supabase.com](https://supabase.com) (free tier is enough for Iteration 1).
 2. `supabase link --project-ref <your-project-ref>` (get the ref from the project's dashboard URL or Settings -> General).
-3. `supabase db push` to apply everything in `supabase/migrations/` — creates the `users`, `feed_items`, and `articles` tables with RLS enabled. See the migration file and `docs/iteration-1-plan.md` ("Security & Content Decisions") for why the RLS policies are intentionally permissive for Iteration 1.
+3. `supabase db push --remote` (newer CLIs default to a local database) to apply everything in `supabase/migrations/` — creates the `users`, `feed_items`, and `articles` tables with RLS enabled. See the migration file and `docs/iteration-1-plan.md` ("Security & Content Decisions") for why the RLS policies are intentionally permissive for Iteration 1.
 4. Share the project URL and anon key (Settings -> API) with the other contributor out of band (not via git).
 
 Every contributor, every machine:
@@ -44,7 +44,7 @@ Login is name-only (see `docs/iteration-1-plan.md`, "Security & Content Decision
 `supabase/functions/refresh-feed/` fetches AP, Reuters, NPR and BBC RSS server-side (browsers can't, because of CORS) and caches the items in `feed_items`. The app calls it on open and on pull-to-refresh. Deploy it after the migrations:
 
 ```bash
-supabase functions deploy refresh-feed
+supabase functions deploy refresh-feed --no-verify-jwt
 ```
 
 It uses the anon key that Supabase injects automatically, so there are no secrets to set. The parsing code in `supabase/functions/_shared/` is dependency-free and unit tested with the rest of the suite (`npm test`). Feed sources and why AP/Reuters come via Google News are documented in `supabase/functions/_shared/feeds.ts`.
