@@ -5,6 +5,32 @@
 
 **Scope note:** iOS Shortcut ingestion was deliberately moved to Iteration 2 (see Risks). Iteration 1 therefore gets article text in through a seed script and a dev-only paste form, both of which write through the same insert path the Iteration 2 ingest endpoint will use.
 
+## Status (2026-12-06)
+
+Every Iteration 1 task except the Shortcut spike (#25) now has a PR. They are **stacked**: each targets the previous one's branch, so merge them in this order and GitHub retargets the next one automatically:
+
+| Order | PR | Task | Notes |
+|---|---|---|---|
+| 1 | #32 | #13 Supabase schema + RLS | Project provisioned and migrations applied (Anna) |
+| 2 | #33 | #17 Name login | Also: "backend not configured" screen, Pages build reads repo variables |
+| 3 | #34 | #19 Article card | Adds Vitest; `npm run validate` now runs tests |
+| 4 | #35 | #21 `createArticle` | Normalization contract documented in `src/features/articles/normalize.ts` |
+| 5 | #36 | #22 Seed script | Fixture files are gitignored (see Security & Content Decisions) |
+| 6 | #37 | #26 Reading Mode | |
+| 7 | #38 | #23 Dev paste form | |
+| 8 | #39 | #24 My Articles | New articles show up on tab focus/app foreground (no realtime) |
+| 9 | #40 | #18 RSS Edge Function | AP and Reuters via Google News (see Risks) |
+| 10 | #41 | #20 What's New feed | |
+
+**Still to do before the Definition of Done is met:**
+
+- [ ] Review and merge the stack above
+- [ ] Set repository variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` so the GitHub Pages build can reach Supabase
+- [ ] `supabase functions deploy refresh-feed`
+- [ ] Hand-copy the six seed articles into `seed/articles/` and run `npm run seed` (see `seed/README.md`)
+- [ ] Check everything on a real iPhone: install the PWA, portrait and landscape, pull-to-refresh
+- [ ] #25: Shortcut extraction spike (needs an iPhone, can't be done from a laptop)
+
 ## Requirements & Acceptance Criteria
 
 ### Requirement 1 — Name-Based Login (#7)
@@ -126,6 +152,8 @@ The PRD asks for name-only login **and** "#no data leaks". Those are in tension.
 - The dev paste form is unauthenticated and writes to the database. It is acceptable only because it is temporary and the deployment is effectively unknown to anyone but us — it must be removed when Iteration 2's real ingest endpoint lands, not left in place.
 - **Acceptable because** the user set is two people and the content is public news articles. If we ever add a third-party user or store anything personal, this must be revisited before that happens. Noted here so we don't forget we made this trade deliberately.
 
+**Seed fixture stays out of git.** This repository is public. Committing the hand-copied full-text articles would republish them, so `seed/articles/` is gitignored and shared between us directly. Only a placeholder example is committed (see `seed/README.md`).
+
 On content: publicly accessible is not the same as freely reproducible. RSS aggregation (R3) is fine — these outlets publish RSS specifically to be aggregated, and it carries only headline/summary/link, never full text. Seed data (R4) is different: it needs full article bodies, and getting those by writing a script that fetches and parses AP/Reuters/NPR/BBC pages would be scraping their sites' content wholesale, which their terms of service restrict (AP and Reuters especially) — and would just be the deferred "in-app scraping" feature built early under a different name. R4's fixture file is hand-copied from articles read normally in-browser instead, for exactly the reason the Shortcut model works in Iteration 2: a human reading one article at a time and choosing to save it is a different act, legally and ethically, from a server bulk-fetching a publisher's content.
 
 ### Responsibilities
@@ -156,6 +184,7 @@ Anna's set (R1, R2, R4) pairs a small mixed feature, a frontend-heavy one, and a
 - **Iteration 2 is now carrying eight requirements** including the riskiest one. Iteration 1 has slack; if it finishes early, pull R7 (ingestion) forward rather than starting Interactive Mode.
 - **The dev paste form is throwaway code** that touches the database. Budget for deleting it, and don't let anything else grow a dependency on it.
 - Reuters' public RSS has been unreliable; if it's dead, we substitute or drop to three sources and note it.
+  - **Outcome (#18):** Reuters' feeds are gone, and AP's `index.rss` sits behind a bot wall. Both now come from Google News' per-site RSS (`site:reuters.com`, `site:apnews.com`). It gives headline and link only, with no summary and no full text, and links open the original via a Google redirect. That means a saved AP/Reuters article can't be matched back to its feed item for the "Saved" marker; BBC and NPR match fine. Third-party "full-text" AP mirrors were rejected, because they republish article bodies.
 
 ## Task Breakdown
 
