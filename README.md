@@ -30,3 +30,11 @@ cp .env.example .env
 ```
 
 `.env` is gitignored — never commit real keys. The anon key is safe to expose client-side (it's the publishable key, not the service-role key); don't use the service-role key anywhere in this repo.
+
+### Deployed build (GitHub Pages)
+
+The Pages workflow reads the same two values from **repository variables** (Settings -> Secrets and variables -> Actions -> Variables): `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Without them the deployed app shows a "Backend not configured" screen instead of crashing.
+
+## Login
+
+Login is name-only (see `docs/iteration-1-plan.md`, "Security & Content Decisions" — it is not authentication). The chosen user is stored in `localStorage` under `n4d.user`; tap the initial in any tab's header to switch user.
