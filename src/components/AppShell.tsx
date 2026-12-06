@@ -27,6 +27,7 @@ export function AppShell() {
           <div
             key={path}
             hidden={visibleTab !== path}
+            data-scroll-container
             className="h-full overflow-y-auto"
             style={{
               paddingTop: "env(safe-area-inset-top)",
