@@ -4,3 +4,6 @@ node_modules/
 .env.local
 dist/
 *.tsbuildinfo
+
+# Hand-copied seed articles: never commit (public repo, see seed/README.md)
+seed/articles/
