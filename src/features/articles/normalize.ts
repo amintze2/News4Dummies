@@ -66,7 +66,8 @@ export function normalizeArticleUrl(raw: string): string {
     throw new Error("URL must start with http:// or https://");
   }
   url.hash = "";
-  for (const key of [...url.searchParams.keys()]) {
+  // Copy the keys first: deleting while iterating the live list skips some.
+  for (const key of Array.from(url.searchParams.keys())) {
     if (TRACKING_PARAMS.test(key)) url.searchParams.delete(key);
   }
   return url.toString();
