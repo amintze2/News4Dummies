@@ -3,15 +3,18 @@ import { useCurrentUser } from "@/features/session/sessionContext";
 import { supabase } from "@/lib/supabase";
 import { useAsyncData } from "@/lib/useAsyncData";
 import { ChevronLeft, ExternalLink, Sparkles } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useBack } from "@/lib/useBack";
+import { useParams } from "react-router-dom";
 import { useScrollMemory } from "./useScrollMemory";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
 
 export function ReadingPage() {
   const { id = "" } = useParams();
   const user = useCurrentUser();
-  const navigate = useNavigate();
+  const goBack = useBack("/my-articles");
 
   const {
     data: article,
@@ -19,6 +22,9 @@ export function ReadingPage() {
     loading,
     reload,
   } = useAsyncData(`article:${user.id}:${id}`, async () => {
+    // A malformed id would make Postgres reject the uuid cast; that's a
+    // "not found", not an error.
+    if (!UUID.test(id)) return null;
     const { data, error } = await supabase
       .from("articles")
       .select()
@@ -30,12 +36,6 @@ export function ReadingPage() {
   });
 
   const scrollRef = useScrollMemory(`n4d.scroll.${id}`, Boolean(article));
-
-  function goBack() {
-    // Deep link or fresh reload: no in-app history to go back to.
-    if (window.history.state?.idx > 0) navigate(-1);
-    else navigate("/my-articles", { replace: true });
-  }
 
   const paragraphs = article?.body_text?.split("\n\n") ?? [];
   const published = article?.published_at
