@@ -38,3 +38,13 @@ The Pages workflow reads the same two values from **repository variables** (Sett
 ## Login
 
 Login is name-only (see `docs/iteration-1-plan.md`, "Security & Content Decisions" — it is not authentication). The chosen user is stored in `localStorage` under `n4d.user`; tap the initial in any tab's header to switch user.
+
+## RSS Edge Function (`refresh-feed`)
+
+`supabase/functions/refresh-feed/` fetches AP, Reuters, NPR and BBC RSS server-side (browsers can't, because of CORS) and caches the items in `feed_items`. The app calls it on open and on pull-to-refresh. Deploy it after the migrations:
+
+```bash
+supabase functions deploy refresh-feed
+```
+
+It uses the anon key that Supabase injects automatically, so there are no secrets to set. The parsing code in `supabase/functions/_shared/` is dependency-free and unit tested with the rest of the suite (`npm test`). Feed sources and why AP/Reuters come via Google News are documented in `supabase/functions/_shared/feeds.ts`.
